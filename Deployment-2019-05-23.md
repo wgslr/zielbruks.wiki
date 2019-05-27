@@ -1,4 +1,4 @@
-Log and commentary of server setup process performed on a DigitalOcean droplet named `zielbruks2>`.
+Log and commentary of server setup process performed on a DigitalOcean droplet with hostname `zielbruks2`.
 
 #### setup unprivileged user
   ```bash
@@ -78,6 +78,8 @@ we choose [gunicorn](https://gunicorn.org/)
 zielbruks@zielbruks2> curl localhost:8000
 ```
 
+#### Create socket for gunicorn
+
 ```bash
 root@zielbruks2> vim /etc/systemd/system/gunicorn-production.socket
 ```
@@ -106,10 +108,12 @@ root@zielbruks2:/etc/nginx/sites-enabled> ln -s ../sites-available/zielbruks-pro
 root@zielbruks2> systemctl restart nginx
 ```
 
-Connecting to http://178.128.195.249/ now shows django error: Invalid HTTP_HOST header: '178.128.195.249'. You may need to add '178.128.195.249' to ALLOWED_HOSTS.  
+Connecting to http://178.128.195.249/ now shows django error:
+> Invalid HTTP_HOST header: '178.128.195.249'. You may need to add '178.128.195.249' to ALLOWED_HOSTS.  
+
 This contradicts the tutorial saying that `localhost` is needed in ALLOWED_HOSTS because of the proxying.
 
-This is solved by not including the default `proxy_params` file or editing it to remove line `proxy_set_header Host $http_host;`
+This is solved by not including the default `proxy_params` file in nginx config or editing it to remove line `proxy_set_header Host $http_host;`
 
 
 #### to restart gunicorn as unprivileged user:
@@ -119,7 +123,7 @@ zielbruks@zielbruks2> pkill -1 gunicorn -e
 ```
 
 
-## Configure staging subsite
+### Configure staging subsite
 
 Repeat most of the steps above, that is:
 
@@ -132,27 +136,6 @@ Repeat most of the steps above, that is:
 7. `systemctl enable --now gunicorn-staging.socket`
 8. `systemctl restart nginx`
 
-## Configure automatic deployment
-1. create script `update.sh` for fetching newest head of current branch and reloading the server
-
-### Triggering update
-The update will be triggered by an ssh request from script running on travis-ci. It will be authenticated with a private key whose public counterpart will be configured on the server to allow only one operation: updating the project. This increases safety since the private key will be known to travis.
-
-This is configured in the `/home/zielbruks/.ssh/authorized_keys` file.
-
-To retrieve the private file during deployment script execution (on travis) we will use encryption as described [here](https://docs.travis-ci.com/user/encryption-keys/).
-
-Encrypting it as an env variable failed:
-```bash
-$ travis encrypt --pro DEPLOYMENT_PRIVATE_KEY="$(cat ../secrets/deployment-push)"
-Detected repository as wgslr/zielbruks, is this correct? |yes| yes
-data too large - consider using travis encrypt-file or travis env set
-```
-
-Follow the advice - use file encryption:
-```bash
-travis encrypt-file --pro ../../secrets/deployment-push --add
-```
 
 ## Sources
-* <https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postgres-nginx-and-gunicorn-on-ubuntu-18-04>#### Create socket for gunicorn
+* <https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postgres-nginx-and-gunicorn-on-ubuntu-18-04>
