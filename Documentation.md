@@ -1,3 +1,18 @@
+**Table of contents**
+
+- [Installation](#installation)
+  - [Requirements](#requirements)
+  - [Configuration](#configuration)
+  - [Running](#Running)
+- [Usage](#Usage)
+  - [Importing data](#importing-data)
+  - [Viewing and editing schedule](#viewing-and-editing-schedule)
+  - [Conflicts](#conflicts)
+  - [Batch modification](#batch-modification)
+  - [Exporting schedule](#exporting-schedule)
+  - [Editing and removing groups, teachers etc.](#editing-and-removing-groups,-teachers-etc)
+
+
 # Installation
 
 ## Requirements
